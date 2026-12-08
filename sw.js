@@ -6,15 +6,15 @@
  */
 'use strict';
 
-var CACHE = 'jisan-publishing-studio-v1';
+var CACHE = 'jisan-publishing-studio-v2';
 var SCOPE = '/jisan-publishing-studio/';
 var CORE = [
   './',
   './index.html',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
-  './apple-touch-icon.png'
+  './icon-192.png?v=2',
+  './icon-512.png?v=2',
+  './apple-touch-icon.png?v=2'
 ];
 
 self.addEventListener('install', function (event) {
