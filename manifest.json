@@ -1,0 +1,27 @@
+{
+  "name": "생초짜 AI 전자책 출판실 · JiSan",
+  "short_name": "출판실",
+  "description": "지산(JiSan)의 생초짜 AI 전자책 출판실 v3 — 기획부터 원고·표지·출판 준비까지 한 화면에서.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/jisan-publishing-studio/",
+  "scope": "/jisan-publishing-studio/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFD6E7",
+  "theme_color": "#FFD6E7",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
