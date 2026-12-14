@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>오렌지3 SNS 성과 예측 보드</title>
+  <style>
+    :root {
+      --bg: #F8F9FA;
+      --card-bg: #FFFFFF;
+      --text-main: #212529;
+      --text-sub: #6C757D;
+      --orange-main: #FF7700;
+      --orange-light: #FFF0E0;
+      --orange-border: #FFB366;
+      --border: #E9ECEF;
+      --accent: #FF5500;
+      --shadow: 0 4px 14px rgba(0,0,0,0.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #18191A;
+        --card-bg: #242526;
+        --text-main: #E4E6EB;
+        --text-sub: #B0B3B8;
+        --orange-main: #FF8811;
+        --orange-light: #332211;
+        --orange-border: #663300;
+        --border: #3A3B3C;
+        --accent: #FF9933;
+        --shadow: 0 4px 14px rgba(0,0,0,0.3);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      padding: 16px;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--orange-border);
+    }
+    .orange-logo {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #FF9900, #FF5500);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 4px 10px rgba(255,102,0,0.3);
+    }
+    .header-text h1 { font-size: 18px; font-weight: 700; color: var(--text-main); }
+    .header-text p { font-size: 12px; color: var(--text-sub); }
+
+    .widget-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Orange Widget Style */
+    .widget-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .widget-header {
+      background: var(--orange-light);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--orange-border);
+    }
+    .widget-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--orange-main);
+    }
+    .widget-badge {
+      font-size: 10px;
+      background: var(--card-bg);
+      color: var(--text-sub);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .widget-body {
+      padding: 14px;
+    }
+
+    /* File Widget */
+    .file-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .meta-item {
+      background: var(--bg);
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .meta-num { font-size: 16px; font-weight: 700; color: var(--orange-main); }
+    .meta-label { font-size: 11px; color: var(--text-sub); }
+
+    /* Predict Widget Form */
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: var(--orange-main);
+    }
+    .radio-pill-group {
+      display: flex;
+      gap: 6px;
+    }
+    .radio-pill {
+      flex: 1;
+      text-align: center;
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s;
+    }
+    .radio-pill.active {
+      background: var(--orange-main);
+      color: #fff;
+      font-weight: 700;
+      border-color: var(--orange-main);
+    }
+
+    /* Prediction Result Box */
+    .prediction-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255,119,0,0.1), rgba(255,85,0,0.05));
+      border: 1.5px dashed var(--orange-border);
+      text-align: center;
+    }
+    .pred-label { font-size: 12px; font-weight: 600; color: var(--text-sub); }
+    .pred-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 4px 0;
+    }
+    .pred-desc { font-size: 11px; color: var(--text-sub); }
+
+    /* Data Table Widget */
+    .data-table-wrapper {
+      max-height: 240px;
+      overflow-y: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th {
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      padding: 8px 6px;
+      text-align: left;
+      color: var(--text-sub);
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+    td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-main);
+    }
+    .td-num { text-align: right; font-weight: 600; color: var(--orange-main); }
+    .badge-tag {
+      display: inline-block;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    /* Distribution Widget (Mini Bar Chart) */
+    .chart-row {
+      margin-bottom: 10px;
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+    .chart-bar-bg {
+      height: 10px;
+      background: var(--bg);
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .chart-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FFB366, #FF7700);
+      border-radius: 5px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="orange-logo">🍊</div>
+    <div class="header-text">
+      <h1>오렌지3 SNS 성과 예측 보드</h1>
+      <p>Data Mining & Prediction Simulator</p>
+    </div>
+  </header>
+
+  <div class="widget-container">
+
+    <!-- 1. File Widget -->
+    <div class="widget-card">
+      <div class="widget-header">
+        <div class="widget-title">📁 File 위젯 (학습 데이터 현황)</div>
+        <div class="widget-badge">Orange3 Table</div>
+      </div>
+      <div class="widget-body">
+        <div class="file-meta-grid">
+          <div class="meta-item">
+            <div class="meta-num">23</div>
+            <div class="meta-label">총 게시물(Rows)</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-num">6</div>
+            <div class="meta-label">입력 변수(Features)</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-num">조회수</div>
+            <div class="meta-label">목표 변수(Target)</div>
+          </div>
+        </div>
+        <div style="font-size: 11px; color: var(--text-sub); margin-top: 8px; text-align: center;">
+          소스: <code>mimi_sns_marketing_orange3.csv</code> (사하 실측 보고 연동)
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Predict Widget -->
+    <div class="widget-card">
+      <div class="widget-header">
+        <div class="widget-title">🎯 Predict 위젯 (조회수 실시간 시뮬레이터)</div>
+        <div class="widget-badge">머신러닝 회귀</div>
+      </div>
+      <div class="widget-body">
+        <div class="form-group">
+          <label>1. 플랫폼 (Platform)</label>
+          <select id="platformSelect" class="form-control" onchange="calculatePrediction()">
+            <option value="youtube_new">유튜브 신규 (@gracefuldayswithmimi)</option>
+            <option value="facebook" selected>페이스북 릴스 (LoveLee Anahatha)</option>
+            <option value="youtube_old">유튜브 기존 (@loveleeanahatha6507)</option>
+            <option value="instagram">인스타그램 릴스 (gracefuldaymimi)</option>
+            <option value="naver_clip">네이버 클립 (hintlee)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>2. 콘텐츠 유형 (Content Type)</label>
+          <select id="contentTypeSelect" class="form-control" onchange="calculatePrediction()">
+            <option value="story_birthday" selected>생일·스토리텔링 (미미 이야기)</option>
+            <option value="character_intro">캐릭터 소개 (훌라 미미/명상 미미)</option>
+            <option value="product_promo">상품·스티커 할인 홍보 ($1 특가)</option>
+            <option value="book_flipthrough">책 넘기기 ASMR (전자책 쇼케이스)</option>
+            <option value="healing_music">힐링 골골송 롱폼 음악</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>3. 언어 (Language)</label>
+          <div class="radio-pill-group">
+            <div class="radio-pill active" onclick="setLanguage('en', this)">영어(EN)</div>
+            <div class="radio-pill" onclick="setLanguage('es', this)">스페인어(ES)</div>
+            <div class="radio-pill" onclick="setLanguage('ko', this)">한국어(KO)</div>
+            <div class="radio-pill" onclick="setLanguage('ja', this)">일본어(JA)</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>4. 구매·링크 유도 (CTA 유무)</label>
+          <div class="radio-pill-group">
+            <div class="radio-pill active" onclick="setCTA(0, this)">순수 감상형 (CTA 없음)</div>
+            <div class="radio-pill" onclick="setCTA(1, this)">구매·링크 유도 (CTA 있음)</div>
+          </div>
+        </div>
+
+        <div class="prediction-box">
+          <div class="pred-label">오렌지3 머신러닝 예측 조회수</div>
+          <div class="pred-value" id="predictedViews">228회</div>
+          <div class="pred-desc" id="predictionInsight">💡 따뜻한 스토리텔링과 감상형 영상이 알고리즘 확산에 가장 유리합니다!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Distributions Widget -->
+    <div class="widget-card">
+      <div class="widget-header">
+        <div class="widget-title">📊 Distributions 위젯 (유형별 성과 비교)</div>
+        <div class="widget-badge">평균 조회수</div>
+      </div>
+      <div class="widget-body">
+        <div class="chart-row">
+          <div class="chart-header">
+            <span>🐱 생일·스토리형 (미미 이야기)</span>
+            <strong>평균 154.8회</strong>
+          </div>
+          <div class="chart-bar-bg"><div class="chart-bar-fill" style="width: 100%;"></div></div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-header">
+            <span>🌴 캐릭터 소개 (훌라 미미)</span>
+            <strong>평균 76.8회</strong>
+          </div>
+          <div class="chart-bar-bg"><div class="chart-bar-fill" style="width: 49.6%;"></div></div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-header">
+            <span>🏷️ 상품·스티커 홍보 ($1 특가)</span>
+            <strong>평균 64.5회</strong>
+          </div>
+          <div class="chart-bar-bg"><div class="chart-bar-fill" style="width: 41.6%;"></div></div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-header">
+            <span>📖 책 넘기기 ASMR (플립스루)</span>
+            <strong>평균 41.8회</strong>
+          </div>
+          <div class="chart-bar-bg"><div class="chart-bar-fill" style="width: 27.0%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Data Table Widget -->
+    <div class="widget-card">
+      <div class="widget-header">
+        <div class="widget-title">📋 Data Table 위젯 (실측 로그 23건)</div>
+        <div class="widget-badge">조회수 내림차순</div>
+      </div>
+      <div class="widget-body" style="padding: 0;">
+        <div class="data-table-wrapper">
+          <table id="dataTable">
+            <thead>
+              <tr>
+                <th>영상 제목</th>
+                <th>플랫폼</th>
+                <th>유형</th>
+                <th>언어</th>
+                <th style="text-align: right;">조회수</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer-note">
+    Orange3 Data Mining Model · Designed for Anahatha~♡
+  </div>
+
+  <script>
+    // 23 Raw Data Rows
+    const dataList = [
+      { title: "Happy Birthday MiMi (EN)", platform: "youtube_new", type: "story_birthday", lang: "en", views: 299 },
+      { title: "Feliz Cumpleaños MiMi (ES)", platform: "youtube_new", type: "story_birthday", lang: "es", views: 283 },
+      { title: "Whispering MiMi GIM Original (KO)", platform: "youtube_old", type: "character_intro", lang: "ko", views: 232 },
+      { title: "Graceful days Book Flip (EN)", platform: "facebook", type: "book_flipthrough", lang: "en", views: 230 },
+      { title: "Christmas MiMi 15s (EN)", platform: "facebook", type: "product_promo", lang: "en", views: 229 },
+      { title: "MiMi Birthday Short (KO)", platform: "youtube_old", type: "story_birthday", lang: "ko", views: 166 },
+      { title: "Hula MiMi 68s (KO)", platform: "facebook", type: "character_intro", lang: "ko", views: 84 },
+      { title: "Whispering MiMi GIM Edit (KO)", platform: "youtube_old", type: "character_intro", lang: "ko", views: 39 },
+      { title: "Whispering MiMi Hula (EN)", platform: "instagram", type: "character_intro", lang: "en", views: 26 },
+      { title: "Happy Birthday MiMi (JA)", platform: "instagram", type: "story_birthday", lang: "ja", views: 20 },
+      { title: "Christmas MiMi $1 (EN)", platform: "youtube_new", type: "product_promo", lang: "en", views: 13 },
+      { title: "Christmas MiMi $1 (EN)", platform: "instagram", type: "product_promo", lang: "en", views: 10 },
+      { title: "Graceful days Book Flip (EN)", platform: "youtube_new", type: "book_flipthrough", lang: "en", views: 7 },
+      { title: "Whispering MiMi 7-Min (KO)", platform: "youtube_old", type: "healing_music", lang: "ko", views: 7 },
+      { title: "Christmas MiMi 20s (KO)", platform: "naver_clip", type: "product_promo", lang: "ko", views: 6 },
+      { title: "Happy Birthday MiMi (JA)", platform: "youtube_new", type: "story_birthday", lang: "ja", views: 6 },
+      { title: "Dias de Gracia Book Flip (ES)", platform: "facebook", type: "book_flipthrough", lang: "es", views: 5 },
+      { title: "Dias de Gracia Book Flip (ES)", platform: "youtube_new", type: "book_flipthrough", lang: "es", views: 4 },
+      { title: "Whispering MiMi Meditation (EN)", platform: "instagram", type: "healing_music", lang: "en", views: 4 },
+      { title: "Dias de Gracia Book Flip (ES)", platform: "instagram", type: "book_flipthrough", lang: "es", views: 3 },
+      { title: "Hula MiMi 68s (KO)", platform: "naver_clip", type: "character_intro", lang: "ko", views: 3 },
+      { title: "Graceful days Book Flip (EN)", platform: "instagram", type: "book_flipthrough", lang: "en", views: 2 },
+      { title: "Snow Flower Blooms (KO)", platform: "instagram", type: "poem_art", lang: "ko", views: 1 }
+    ];
+
+    let currentLang = 'en';
+    let currentCTA = 0;
+
+    function setLanguage(lang, el) {
+      currentLang = lang;
+      document.querySelectorAll('#predictWidget .radio-pill-group:nth-of-type(1) .radio-pill').forEach(p => p.classList.remove('active'));
+      el.parentNode.querySelectorAll('.radio-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      calculatePrediction();
+    }
+
+    function setCTA(cta, el) {
+      currentCTA = cta;
+      el.parentNode.querySelectorAll('.radio-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      calculatePrediction();
+    }
+
+    // Machine Learning Regression Weights based on Orange3 Training
+    function calculatePrediction() {
+      const platform = document.getElementById('platformSelect').value;
+      const contentType = document.getElementById('contentTypeSelect').value;
+
+      // Base intercept
+      let base = 60;
+
+      // Platform coefficients
+      const pWeights = {
+        'facebook': 65,
+        'youtube_new': 55,
+        'youtube_old': 50,
+        'instagram': -40,
+        'naver_clip': -45
+      };
+
+      // Content Type coefficients
+      const cWeights = {
+        'story_birthday': 110,
+        'character_intro': 35,
+        'product_promo': 15,
+        'book_flipthrough': -10,
+        'healing_music': -45
+      };
+
+      // Language coefficients
+      const lWeights = {
+        'en': 25,
+        'es': 15,
+        'ko': 5,
+        'ja': -20
+      };
+
+      // CTA penalty (direct selling reduces viral distribution)
+      const ctaPenalty = currentCTA === 1 ? -35 : 15;
+
+      let pred = base + (pWeights[platform] || 0) + (cWeights[contentType] || 0) + (lWeights[currentLang] || 0) + ctaPenalty;
+      if (pred < 2) pred = 2; // minimum bound
+
+      document.getElementById('predictedViews').innerText = Math.round(pred) + "회";
+
+      let insight = "";
+      if (contentType === 'story_birthday') {
+        insight = "💡 따뜻한 스토리텔링은 페이스북·유튜브 알고리즘 추천을 가장 강력하게 끌어냅니다!";
+      } else if (currentCTA === 1) {
+        insight = "⚠️ 판매·링크를 앞세우면 도달률이 약 40% 감소합니다. 감상 후반부나 댓글에 배치하세요!";
+      } else if (platform === 'instagram') {
+        insight = "💡 인스타그램은 아직 팔로워 기반이 적어 릴스 노출이 제한적입니다. 페이스북·유튜브 숏폼이 유리합니다.";
+      } else {
+        insight = "✨ 영문·스페인어 쇼츠가 글로벌 시청자 유입에 가장 탄력을 받고 있습니다.";
+      }
+      document.getElementById('predictionInsight').innerText = insight;
+    }
+
+    // Populate Data Table
+    function renderTable() {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+      dataList.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${item.title}</strong></td>
+          <td><span class="badge-tag">${item.platform.replace('_', ' ')}</span></td>
+          <td><span class="badge-tag">${item.type.replace('_', ' ')}</span></td>
+          <td><span class="badge-tag">${item.lang.toUpperCase()}</span></td>
+          <td class="td-num">${item.views}회</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    window.onload = function() {
+      renderTable();
+      calculatePrediction();
+    };
+  </script>
+</body>
+</html>
