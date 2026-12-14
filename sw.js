@@ -6,11 +6,12 @@
  */
 'use strict';
 
-var CACHE = 'jisan-publishing-studio-v2';
+var CACHE = 'jisan-publishing-studio-v3';
 var SCOPE = '/jisan-publishing-studio/';
 var CORE = [
   './',
   './index.html',
+  './orange3.html',
   './manifest.json',
   './icon-192.png?v=2',
   './icon-512.png?v=2',
