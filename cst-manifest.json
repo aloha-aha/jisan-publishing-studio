@@ -1,0 +1,23 @@
+{
+  "background_color": "rgb(255,247,242)",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "https://aloha-aha.github.io/mimi-jp-study/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any maskable",
+      "sizes": "512x512",
+      "src": "https://aloha-aha.github.io/mimi-jp-study/icon-512.png",
+      "type": "image/png"
+    }
+  ],
+  "name": "미미와 CST두개천골요법",
+  "scope": "./",
+  "short_name": "미미 CST",
+  "start_url": "./cst.html",
+  "theme_color": "rgb(255,247,242)"
+}
